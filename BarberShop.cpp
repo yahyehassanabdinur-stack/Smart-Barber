@@ -41,56 +41,29 @@ void showServices()
     cout << "3. Haircut + Beard - Rs. " << priceCombo << "\n";
 }
 
+
 // ====================== CUSTOMER PART ======================
 
-// Function to book appointment
-void bookAppointment()
+// Function to safely get a number
+int getValidNumber()
 {
-    if (appointmentBooked == 1)
+    int number;
+
+    while (!(cin >> number))
     {
-        cout << "\nYou already have an appointment!\n";
-        return;
+        cout << "Invalid input! Enter a number: ";
+
+        cin.clear();
+        cin.ignore(1000, '\n');
     }
 
-    cout << "\nEnter your name: ";
-    cin >> customerName;
-
-    showServices();
-
-    cout << "\nSelect a service (1-3): ";
-    cin >> service;
-
-    if (service < 1 || service > 3)
-    {
-        cout << "Invalid service selection!\n";
-        return;
-    }
-
-    cout << "\nEnter appointment day (1-30): ";
-    cin >> appointmentDay;
-
-    cout << "Enter appointment time (e.g. 2 for 2 PM): ";
-    cin >> appointmentTime;
-
-    appointmentBooked = 1;
-
-    cout << "\nAppointment booked successfully!\n";
+    return number;
 }
 
-// Function to view appointment
-void viewAppointment()
+// Function to display service name
+void displayServiceName(int s)
 {
-    if (appointmentBooked == 0)
-    {
-        cout << "\nNo appointment found!\n";
-        return;
-    }
-
-    cout << "\n--- Your Appointment Details ---\n";
-    cout << "Customer Name: " << customerName << endl;
-    cout << "Service: ";
-
-    switch (service)
+    switch (s)
     {
         case 1:
             cout << "Haircut";
@@ -104,9 +77,111 @@ void viewAppointment()
             cout << "Haircut + Beard";
             break;
     }
+}
 
-    cout << "\nDay: " << appointmentDay << endl;
-    cout << "Time: " << appointmentTime << " PM" << endl;
+// Function to book appointment
+void bookAppointment()
+{
+    if (appointmentBooked == 1)
+    {
+        cout << "\nYou already have an appointment!\n";
+        cout << "Please cancel your existing appointment first.\n";
+        return;
+    }
+
+    cout << "\n===== BOOK APPOINTMENT =====\n";
+
+    cout << "Enter your full name: ";
+    cin >> ws;
+    cin.getline(customerName, 50);
+
+    if (customerName[0] == '\0')
+    {
+        cout << "Name cannot be empty!\n";
+        return;
+    }
+
+    showServices();
+
+    cout << "\nSelect a service (1-3): ";
+    service = getValidNumber();
+
+    if (service < 1 || service > 3)
+    {
+        cout << "Invalid service selection!\n";
+        return;
+    }
+
+    cout << "\nEnter appointment day (1-30): ";
+    appointmentDay = getValidNumber();
+
+    if (appointmentDay < 1 || appointmentDay > 30)
+    {
+        cout << "Invalid day! Please enter between 1 and 30.\n";
+        return;
+    }
+
+    cout << "Enter appointment time (12 PM-11 PM): ";
+    appointmentTime = getValidNumber();
+
+    if (appointmentTime < 1 || appointmentTime > 12)
+    {
+        cout << "Invalid time! Please enter between 12 PM and 11 PM.\n";
+        return;
+    }
+
+    // Display booking summary
+    cout << "\n===== BOOKING SUMMARY =====\n";
+
+    cout << "Customer Name: " << customerName << endl;
+
+    cout << "Service: ";
+    displayServiceName(service);
+
+    cout << "\nAppointment Day: " << appointmentDay << endl;
+    cout << "Appointment Time: " << appointmentTime << "PM\n";
+
+    cout << "Total Price: Rs. " << getPrice(service) << endl;
+
+    char confirm;
+
+    cout << "\nConfirm appointment? (Y/N): ";
+    cin >> confirm;
+
+    if (confirm == 'Y' || confirm == 'y')
+    {
+        appointmentBooked = 1;
+        cout << "\nAppointment booked successfully!\n";
+        cout << "Thank you for choosing our barber shop!\n";
+    }
+    else
+    {
+        cout << "\nBooking cancelled. No appointment was made.\n";
+    }
+}
+
+// Function to view appointment
+void viewAppointment()
+{
+    if (appointmentBooked == 0)
+    {
+        cout << "\nNo appointment found!\n";
+        return;
+    }
+
+    cout << "\n===== YOUR APPOINTMENT DETAILS =====\n";
+
+    cout << "Customer Name: " << customerName << endl;
+
+    cout << "Service: ";
+    displayServiceName(service);
+
+    cout << "\nAppointment Day: " << appointmentDay << endl;
+    cout << "Appointment Time: " << appointmentTime << " PM\n";
+
+    cout << "Service Price: Rs. " << getPrice(service) << endl;
+
+    cout << "\nAppointment Status: Confirmed\n";
 }
 
 // Function to cancel appointment
@@ -114,21 +189,61 @@ void cancelAppointment()
 {
     if (appointmentBooked == 0)
     {
-        cout << "\nNo appointment to cancel!\n";
+        cout << "\nNo appointment available to cancel!\n";
+        return;
+    }
+
+    char confirm;
+
+    cout << "\nAre you sure you want to cancel? (Y/N): ";
+    cin >> confirm;
+
+    if (confirm == 'Y' || confirm == 'y')
+    {
+        appointmentBooked = 0;
+
+        cout << "\nAppointment cancelled successfully!\n";
     }
     else
     {
-        appointmentBooked = 0;
-        cout << "\nAppointment cancelled successfully!\n";
+        cout << "\nAppointment cancellation stopped.\n";
     }
+}
+
+// Function to display customer information
+void customerInformation()
+{
+    if (appointmentBooked == 0)
+    {
+        cout << "\nNo customer information available!\n";
+        return;
+    }
+
+    cout << "\n===== CUSTOMER INFORMATION =====\n";
+
+    cout << "Customer Name: " << customerName << endl;
+
+    cout << "Selected Service: ";
+    displayServiceName(service);
+
+    cout << "\nService Price: Rs. " << getPrice(service) << endl;
+
+    cout << "Appointment Day: " << appointmentDay << endl;
+
+    cout << "Appointment Time: " << appointmentTime << " PM\n";
 }
 
 // Customer menu
 void customerMenu()
 {
+    int customerChoice;
+
     do
     {
-        cout << "\n===== BARBER SHOP CUSTOMER MENU =====\n";
+        cout << "\n================================\n";
+        cout << "     BARBER SHOP CUSTOMER MENU\n";
+        cout << "================================\n";
+
         cout << "1. View Services\n";
         cout << "2. Book Appointment\n";
         cout << "3. View Appointment\n";
@@ -137,9 +252,10 @@ void customerMenu()
         cout << "6. Back to Main Menu\n";
 
         cout << "\nEnter your choice: ";
-        cin >> choice;
 
-        switch (choice)
+        customerChoice = getValidNumber();
+
+        switch (customerChoice)
         {
             case 1:
                 showServices();
@@ -158,22 +274,20 @@ void customerMenu()
                 break;
 
             case 5:
-                if (appointmentBooked == 1)
-                    cout << "\nCustomer: " << customerName << endl;
-                else
-                    cout << "\nNo customer information available!\n";
+                customerInformation();
                 break;
 
             case 6:
-                cout << "\nGoing back to main menu...\n";
+                cout << "\nReturning to main menu...\n";
                 break;
 
             default:
-                cout << "\nInvalid choice! Try again.\n";
+                cout << "\nInvalid choice! Please select 1-6.\n";
         }
 
-    } while (choice != 6);
+    } while (customerChoice != 6);
 }
+
 
 // ====================== ADMIN PART ======================
 
