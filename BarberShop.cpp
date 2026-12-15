@@ -10,7 +10,7 @@ int appointmentTime;
 
 char customerName[50];
 
-// ---------------- Global variables (admin side) ----------------
+// ---------------- Global variables (admin side) ---------------
 int priceHaircut = 500;
 int priceBeard = 300;
 int priceCombo = 700;
@@ -43,7 +43,6 @@ void showServices()
 
 
 // ====================== CUSTOMER PART ======================
-
 // Function to safely get a number
 int getValidNumber()
 {
